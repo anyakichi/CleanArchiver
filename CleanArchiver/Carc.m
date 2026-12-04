@@ -56,8 +56,7 @@
 	[self setExcludedFiles:nil];
 
 	_task = [[NSTask alloc] init];
-	[_task setLaunchPath:[[[NSBundle mainBundle] bundlePath]
-	    stringByAppendingString:@"/Contents/Resources/carc"]];
+	[self setResourcePath:[[NSBundle mainBundle] resourcePath]];
     }
     return self;
 }
@@ -73,6 +72,10 @@
 
     [_input release];
     [_output release];
+    [_archivePassword release];
+    [_encoding release];
+    [_excludedFiles release];
+    [_resourcePath release];
     [_task release];
     [super dealloc];
 }
@@ -80,13 +83,11 @@
 #pragma mark -
 #pragma mark Running and Stopping a Task
 
-- (void)launch
+- (NSArray<NSString *> *)arguments
 {
-    NSString *path;
     NSMutableArray *args;
-    int i;
 
-    args = [[NSMutableArray alloc] init];
+    args = [NSMutableArray array];
 
     [args addObject:@"-t"];
     switch (_archiveType) {
@@ -112,7 +113,7 @@
 	[args addObject:@"zip"];
 	break;
     default:
-	goto fail;
+	return nil;
     }
 
     if (_archivePassword != nil) {
@@ -137,45 +138,63 @@
     if (_excludeMacFiles)
 	[args addObject:@"-C"];
 
-    for (i = 0; i < [_excludedFiles count]; i++) {
+    for (NSString *pattern in _excludedFiles) {
 	[args addObject:@"-x"];
-	[args addObject:[_excludedFiles objectAtIndex:i]];
+	[args addObject:pattern];
     }
 
-    path = [[[NSBundle mainBundle] bundlePath]
-	    stringByAppendingString:@"/Contents/Resources"];
-    path = [NSString stringWithFormat:@"%@:/bin:/usr/bin", path];
-    path = [NSString stringWithFormat:@"%@:/usr/local/bin:/usr/pkg/bin", path];
-    path = [NSString stringWithFormat:@"%@:/opt/local/bin:/sw/bin", path];
-
-    [_task setEnvironment:[NSDictionary dictionaryWithObject:path
-		   forKey:@"PATH"]];
-
     if ([_output isKindOfClass:[NSFileHandle class]] ||
-	[_output isKindOfClass:[NSPipe class]]) {
+	[_output isKindOfClass:[NSPipe class]])
 	[args addObject:@"-"];
-	[_task setStandardOutput:_output];
-    } else if ([_output isKindOfClass:[NSString class]])
+    else if ([_output isKindOfClass:[NSString class]])
 	[args addObject:_output];
     else
-	goto fail;
+	return nil;
 
     if ([_input isKindOfClass:[NSFileHandle class]] ||
-	[_input isKindOfClass:[NSPipe class]]) {
+	[_input isKindOfClass:[NSPipe class]])
 	[args addObject:@"-"];
-	[_task setStandardInput:_input];
-    } else if ([_input isKindOfClass:[NSArray class]])
+    else if ([_input isKindOfClass:[NSArray class]])
 	[args addObjectsFromArray:_input];
     else if ([_input isKindOfClass:[NSString class]])
 	[args addObject:_input];
     else
-	goto fail;
+	return nil;
+
+    return args;
+}
+
+- (NSDictionary<NSString *, NSString *> *)environment
+{
+    NSString *path;
+
+    path = [NSString stringWithFormat:@"%@:/bin:/usr/bin", _resourcePath];
+    path = [NSString stringWithFormat:@"%@:/usr/local/bin:/usr/pkg/bin", path];
+    path = [NSString stringWithFormat:@"%@:/opt/local/bin:/sw/bin", path];
+
+    return [NSDictionary dictionaryWithObject:path forKey:@"PATH"];
+}
+
+- (void)launch
+{
+    NSArray *args;
+
+    if ((args = [self arguments]) == nil)
+	return;
+
+    [_task setLaunchPath:
+	[_resourcePath stringByAppendingPathComponent:@"carc"]];
+    [_task setEnvironment:[self environment]];
+
+    if ([_output isKindOfClass:[NSFileHandle class]] ||
+	[_output isKindOfClass:[NSPipe class]])
+	[_task setStandardOutput:_output];
+    if ([_input isKindOfClass:[NSFileHandle class]] ||
+	[_input isKindOfClass:[NSPipe class]])
+	[_task setStandardInput:_input];
 
     [_task setArguments:args];
     [_task launch];
-
-fail:
-    [args release];
 }
 
 - (void)resume
@@ -193,7 +212,8 @@ fail:
 - (void)terminate
 {
 
-    [_task terminate];
+    if ([_task isRunning])
+	[_task terminate];
 }
 
 - (void)waitUntilExit
@@ -222,6 +242,19 @@ fail:
 
 #pragma mark -
 #pragma mark Setter and Getter method
+
+- (NSString *)resourcePath
+{
+
+    return _resourcePath;
+}
+- (void)setResourcePath:(NSString *)path
+{
+
+    [path retain];
+    [_resourcePath release];
+    _resourcePath = path;
+}
 
 - (NSString *)currentDirectoryPath
 {

@@ -54,6 +54,13 @@
 		B5B4F57E2830D7B6000BB477 /* bg.png in Resources */ = {isa = PBXBuildFile; fileRef = B5B4F57D2830D7B6000BB477 /* bg.png */; };
 		B5F43ACC109C3298000150B6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B5F43A9C109C3298000150B6 /* InfoPlist.strings */; };
 		B5F43ACD109C3298000150B6 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B5F43A9E109C3298000150B6 /* Localizable.strings */; };
+		281AA055249F9D26D1563605 /* CAArchiveNaming.m in Sources */ = {isa = PBXBuildFile; fileRef = 22ADE9D2C068198C858111A0 /* CAArchiveNaming.m */; };
+		1F56B42493D3A85FD26B0D19 /* CATestSupport.m in Sources */ = {isa = PBXBuildFile; fileRef = 8B67A0C257868BBEA4BF49E4 /* CATestSupport.m */; };
+		A34306BB20AAC0CFCD01CF2B /* CAArchiveNamingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 7ADFA1F2AC8C0CFE457D7EAE /* CAArchiveNamingTests.m */; };
+		FCDF1DA8D9BF116859B2206C /* CarcTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 557A75A27ECA52FA9FBFBEAF /* CarcTests.m */; };
+		3D74022DE51DE53754E41FAE /* CarcIntegrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9FB0B4D9B0A82BE6B25681F6 /* CarcIntegrationTests.m */; };
+		20BFFA1BFB4B75BBAB831091 /* Carc.m in Sources */ = {isa = PBXBuildFile; fileRef = B553E420109DC60C009DDDA0 /* Carc.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
+		025C5CE15725C3F9FCCDA799 /* CAArchiveNaming.m in Sources */ = {isa = PBXBuildFile; fileRef = 22ADE9D2C068198C858111A0 /* CAArchiveNaming.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -112,6 +119,14 @@
 		B58986E210B19AED00C67219 /* License-zip.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = "License-zip.txt"; path = "zip/License-zip.txt"; sourceTree = "<group>"; };
 		B5B4F57D2830D7B6000BB477 /* bg.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = bg.png; path = CleanArchiver/bg.png; sourceTree = "<group>"; };
 		B5FE4B3C109FD2DB00E1608F /* zip */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.executable"; name = zip; path = zip/zip; sourceTree = "<group>"; };
+		761F16CDBA36857516677E36 /* CAArchiveNaming.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CAArchiveNaming.h; path = CleanArchiver/CAArchiveNaming.h; sourceTree = "<group>"; };
+		22ADE9D2C068198C858111A0 /* CAArchiveNaming.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = CAArchiveNaming.m; path = CleanArchiver/CAArchiveNaming.m; sourceTree = "<group>"; };
+		AA61A66716290605139BB764 /* CATestSupport.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CATestSupport.h; sourceTree = "<group>"; };
+		8B67A0C257868BBEA4BF49E4 /* CATestSupport.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CATestSupport.m; sourceTree = "<group>"; };
+		7ADFA1F2AC8C0CFE457D7EAE /* CAArchiveNamingTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CAArchiveNamingTests.m; sourceTree = "<group>"; };
+		557A75A27ECA52FA9FBFBEAF /* CarcTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CarcTests.m; sourceTree = "<group>"; };
+		9FB0B4D9B0A82BE6B25681F6 /* CarcIntegrationTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CarcIntegrationTests.m; sourceTree = "<group>"; };
+		5B27C02725855DD4832F711A /* CleanArchiverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CleanArchiverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -121,6 +136,13 @@
 			files = (
 				8D11072F0486CEB800E47090 /* Cocoa.framework in Frameworks */,
 				B527590123520A78006B2FAB /* Sparkle.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		785BB20D7E1EA59E4C67A58F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -136,6 +158,8 @@
 				B536BA66109C2D7F003C7479 /* CAView.m */,
 				B553E41F109DC60C009DDDA0 /* Carc.h */,
 				B553E420109DC60C009DDDA0 /* Carc.m */,
+				761F16CDBA36857516677E36 /* CAArchiveNaming.h */,
+				22ADE9D2C068198C858111A0 /* CAArchiveNaming.m */,
 			);
 			name = Classes;
 			sourceTree = "<group>";
@@ -161,6 +185,7 @@
 			isa = PBXGroup;
 			children = (
 				080E96DDFE201D6D7F000001 /* Classes */,
+				C75302866566B4311775186C /* CleanArchiverTests */,
 				29B97315FDCFA39411CA2CEA /* Other Sources */,
 				29B97317FDCFA39411CA2CEA /* Resources */,
 				29B97323FDCFA39411CA2CEA /* Frameworks */,
@@ -213,8 +238,21 @@
 			isa = PBXGroup;
 			children = (
 				8D1107320486CEB800E47090 /* CleanArchiver.app */,
+				5B27C02725855DD4832F711A /* CleanArchiverTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		C75302866566B4311775186C /* CleanArchiverTests */ = {
+			isa = PBXGroup;
+			children = (
+				AA61A66716290605139BB764 /* CATestSupport.h */,
+				8B67A0C257868BBEA4BF49E4 /* CATestSupport.m */,
+				7ADFA1F2AC8C0CFE457D7EAE /* CAArchiveNamingTests.m */,
+				557A75A27ECA52FA9FBFBEAF /* CarcTests.m */,
+				9FB0B4D9B0A82BE6B25681F6 /* CarcIntegrationTests.m */,
+			);
+			path = CleanArchiverTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -255,6 +293,22 @@
 			productReference = 8D1107320486CEB800E47090 /* CleanArchiver.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F5AB9781C34845C6693D6305 /* CleanArchiverTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4CABF377E5F84151506515FB /* Build configuration list for PBXNativeTarget "CleanArchiverTests" */;
+			buildPhases = (
+				A24F8E19D5E0F96BBEA389D1 /* Sources */,
+				785BB20D7E1EA59E4C67A58F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CleanArchiverTests;
+			productName = CleanArchiverTests;
+			productReference = 5B27C02725855DD4832F711A /* CleanArchiverTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -278,6 +332,7 @@
 			targets = (
 				8D1107260486CEB800E47090 /* CleanArchiver */,
 				B5FE4AF8109FBBC600E1608F /* zip */,
+				F5AB9781C34845C6693D6305 /* CleanArchiverTests */,
 			);
 		};
 /* End PBXProject section */
@@ -327,6 +382,20 @@
 				B536BA77109C2D7F003C7479 /* CAController.m in Sources */,
 				B536BA79109C2D7F003C7479 /* CAView.m in Sources */,
 				B553E422109DC60C009DDDA0 /* Carc.m in Sources */,
+				281AA055249F9D26D1563605 /* CAArchiveNaming.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A24F8E19D5E0F96BBEA389D1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1F56B42493D3A85FD26B0D19 /* CATestSupport.m in Sources */,
+				A34306BB20AAC0CFCD01CF2B /* CAArchiveNamingTests.m in Sources */,
+				FCDF1DA8D9BF116859B2206C /* CarcTests.m in Sources */,
+				3D74022DE51DE53754E41FAE /* CarcIntegrationTests.m in Sources */,
+				20BFFA1BFB4B75BBAB831091 /* Carc.m in Sources */,
+				025C5CE15725C3F9FCCDA799 /* CAArchiveNaming.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -580,6 +649,32 @@
 			};
 			name = Release;
 		};
+		AE320803C122CBBC5775C45D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/CleanArchiver";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.sopht.CleanArchiverTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		C90B9EB0C7C96ACA14DCB7B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/CleanArchiver";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.sopht.CleanArchiverTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -606,6 +701,15 @@
 			buildConfigurations = (
 				B5FE4AF9109FBBC700E1608F /* Debug */,
 				B5FE4AFA109FBBC700E1608F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4CABF377E5F84151506515FB /* Build configuration list for PBXNativeTarget "CleanArchiverTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE320803C122CBBC5775C45D /* Debug */,
+				C90B9EB0C7C96ACA14DCB7B9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -27,6 +27,7 @@
 //
 
 #import <Cocoa/Cocoa.h>
+#import "CAArchiveNaming.h"
 
 // Preference identifiers
 extern NSString *AOArchiveIndividually;
@@ -36,19 +37,6 @@ extern NSString *AOEncoding;
 extern NSString *AOExcludeDSS;
 extern NSString *AOInternetEnabledDMG;
 extern NSString *AOReplaceAutomatically;
-
-enum archiveTypeMenuIndex {
-    DMGT = 0,
-    BZIP2T,
-    GZIPT,
-    ZIPT,
-};
-
-enum compressionLevelMenuIndex {
-    FAST = 0,
-    NORMAL,
-    BEST,
-};
 
 @interface CAController : NSObject
 {

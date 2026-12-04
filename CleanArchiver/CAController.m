@@ -78,17 +78,8 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
 
     [_archiveTypeMenu selectItemWithTitle:
 	[ud objectForKey:AOArchiveType]];
-    switch ([ud integerForKey:AOCompressionLevel]) {
-    case 1:
-	[_compressionLevelMenu selectItemAtIndex:FAST];
-	break;
-    case 9:
-	[_compressionLevelMenu selectItemAtIndex:BEST];
-	break;
-    default:
-	[_compressionLevelMenu selectItemAtIndex:NORMAL];
-	break;
-    }
+    [_compressionLevelMenu selectItemAtIndex:
+	CAMenuIndexForCompressionLevel([ud integerForKey:AOCompressionLevel])];
     [self changeArchiveType:self];
     [_encodingCBox setStringValue:[ud objectForKey:AOEncoding]];
     [_discardRsrcCheck setState:[ud boolForKey:AODiscardRsrc]];
@@ -253,17 +244,8 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     ud = [NSUserDefaults standardUserDefaults];
 
     [ud setObject:[_archiveTypeMenu titleOfSelectedItem] forKey:AOArchiveType];
-    switch ([_compressionLevelMenu indexOfSelectedItem]) {
-    case FAST:
-	    level = 1;
-	    break;
-    case BEST:
-	    level = 9;
-	    break;
-    default:
-	    level = -1;
-	    break;
-    }
+    level = CACompressionLevelForMenuIndex(
+	[_compressionLevelMenu indexOfSelectedItem]);
     [ud setInteger:level forKey:AOCompressionLevel];
     [ud setObject:[_encodingCBox stringValue] forKey:AOEncoding];
     [ud setBool:[_discardRsrcCheck state] forKey:AODiscardRsrc];
@@ -322,7 +304,7 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     basename = [name lastPathComponent];
     dirname = [name stringByDeletingLastPathComponent];
 
-    if ([fm fileExistsAtPath:name] || [dirname isEqualToString:@""] ) {
+    if (CANeedsSavePanel(name, [fm fileExistsAtPath:name])) {
 	spStatus = [sp runModalForDirectory:dirname file:basename];
 	if (spStatus == NSFileHandlingPanelOKButton)
 	    return [sp filename];
@@ -337,7 +319,7 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     withReplaceAutomatically:(BOOL)ra
 {
     NSFileManager *fm;
-    NSString *dstname, *ext, *srcname;
+    NSString *dstname, *srcname;
     BOOL isDir;
 
     fm = [NSFileManager defaultManager];
@@ -345,44 +327,20 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     if ((srcname = [srcnames objectAtIndex:0]) == nil)
 	return nil;
 
+    isDir = NO;
     [fm fileExistsAtPath:srcname isDirectory:&isDir];
 
-    switch (type) {
-    case DMGT:
-	if (!isDir) {
+    dstname = CACandidateArchivePath(srcnames, type, isDir);
+    if (dstname == nil) {
+	if (type == DMGT)
 	    NSRunAlertPanel(@"", NSLocalizedString(
 		@"You can make a disk image only from a folder.", nil),
 		nil, nil, nil);
-	    return nil;
-	}
-	ext = @"dmg";
-	break;
-    case BZIP2T:
-	if ([srcnames count] == 1 && !isDir)
-	    ext = @"bz2";
-	else
-	    ext = @"tar.bz2";
-	break;
-    case GZIPT:
-	if ([srcnames count] == 1 && !isDir)
-	    ext = @"gz";
-	else
-	    ext = @"tar.gz";
-	break;
-    case ZIPT:
-	ext = @"zip";
-	break;
-    default:
-	exit(1);
+	return nil;
     }
 
-    if ([srcnames count] == 1) {
-	dstname = [srcname stringByAppendingPathExtension:ext];
-	if (!ra)
-	    dstname = [self getFileNameWithCandidate:dstname];
-    } else
-	dstname = [self getFileNameWithCandidate:
-	    [@"Archive" stringByAppendingPathExtension:ext]];
+    if ([srcnames count] > 1 || !ra)
+	dstname = [self getFileNameWithCandidate:dstname];
 
     return dstname;
 }
@@ -422,27 +380,9 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     ie = [_internetEnabledDMGCheck state];
     ra = [_replaceAutomaticallyCheck state];
 
-    encoding = [_encodingCBox stringValue];
-    encoding = [encoding stringByTrimmingCharactersInSet:
-		    [NSCharacterSet whitespaceCharacterSet]];
-    for (i = 0; i < [encoding length]; i++) {
-	if ([encoding characterAtIndex:i] == ' ')
-	    break;
-    }
-    if (i < [encoding length])
-	encoding = [encoding substringToIndex:i];
-
-    switch ([_compressionLevelMenu indexOfSelectedItem]) {
-    case FAST:
-	level = 1;
-	break;
-    case BEST:
-	level = 9;
-	break;
-    default:
-	level = -1;
-	break;
-    }
+    encoding = CAEncodingFromComboValue([_encodingCBox stringValue]);
+    level = CACompressionLevelForMenuIndex(
+	[_compressionLevelMenu indexOfSelectedItem]);
 
     [status setObject:[NSNumber numberWithInt:type] forKey:AOArchiveType];
     [status setObject:[NSNumber numberWithInt:level] forKey:AOCompressionLevel];
