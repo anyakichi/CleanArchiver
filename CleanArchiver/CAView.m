@@ -37,10 +37,11 @@
 {
     NSString *path;
 
-    path = [[[NSBundle mainBundle] bundlePath]
-	    stringByAppendingString:@"/Contents/Resources/bgactive.png"];
+    path = [[NSBundle mainBundle] pathForResource:@"bgactive" ofType:@"png"];
 
     _backgroundImage = [self image];
+    _dragSessionInProgress = NO;
+    [self registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
     _activeBackgroundImage = [[NSImage alloc] initWithContentsOfFile:path];
 }
 
@@ -51,18 +52,10 @@
 {
 
     if (self = [super initWithFrame:frameRect]) {
-	[self registerForDraggedTypes:
-	    [NSArray arrayWithObjects:NSFilenamesPboardType, nil]];
+	[self registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
 	_dragSessionInProgress = NO;
     }
     return self;
-}
-
-- (void)dealloc
-{
-
-    [_activeBackgroundImage release];
-    [super dealloc];
 }
 
 #pragma mark -
@@ -83,7 +76,7 @@
 
 - (NSDragOperation)draggingEntered:(id <NSDraggingInfo>)sender
 {
-    unsigned mask, ret;
+    NSDragOperation mask, ret;
 
     mask = [sender draggingSourceOperationMask];
     ret = (NSDragOperationGeneric & mask);
@@ -124,13 +117,21 @@
 
 - (BOOL)performDragOperation:(id <NSDraggingInfo>)sender
 {
-    NSArray *filenames;
+    NSMutableArray *filenames;
     NSNotificationCenter *nc;
     NSPasteboard *pb;
+    NSArray *urls;
 
     nc = [NSNotificationCenter defaultCenter];
     pb = [sender draggingPasteboard];
-    filenames = [pb propertyListForType:NSFilenamesPboardType];
+    urls = [pb readObjectsForClasses:@[[NSURL class]]
+	options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}];
+    if ([urls count] == 0)
+	return NO;
+
+    filenames = [NSMutableArray array];
+    for (NSURL *url in urls)
+	[filenames addObject:[url path]];
 
     [nc postNotificationName:AOFilesDroppedNotification object:filenames];
     return YES;

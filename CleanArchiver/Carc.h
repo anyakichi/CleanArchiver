@@ -55,10 +55,10 @@ enum archiveType {
     BOOL _excludeMacFiles;
     NSArray *_excludedFiles;
     BOOL _internetEnabledDMG;
+    NSString *_resourcePath;
 }
 
-- (id)init;
-- (void)dealloc;
+- (instancetype)init;
 
 // Task management methods
 - (void)launch;
@@ -71,6 +71,18 @@ enum archiveType {
 - (void)setCurrentDirectoryPath:(NSString *)p;
 
 - (void)taskDidTerminate:(NSNotification *)n;
+
+// Folder holding the carc and mkdmg scripts; defaults to the main
+// bundle's Resources folder. Tests point it at the source folder.
+- (NSString *)resourcePath;
+- (void)setResourcePath:(NSString *)path;
+
+// Command line passed to carc for the current settings, or nil when the
+// settings are incomplete (no archive type, input or output).
+- (NSArray<NSString *> *)arguments;
+
+// Environment of the carc process.
+- (NSDictionary<NSString *, NSString *> *)environment;
 
 // input is one of NSString *, NSFileHandle *, NSPipe * and NSArray * of
 // NSString *.

@@ -27,6 +27,8 @@
 //
 
 #import <Cocoa/Cocoa.h>
+#import "CAArchiveNaming.h"
+#import "Carc.h"
 
 // Preference identifiers
 extern NSString *AOArchiveIndividually;
@@ -36,19 +38,6 @@ extern NSString *AOEncoding;
 extern NSString *AOExcludeDSS;
 extern NSString *AOInternetEnabledDMG;
 extern NSString *AOReplaceAutomatically;
-
-enum archiveTypeMenuIndex {
-    DMGT = 0,
-    BZIP2T,
-    GZIPT,
-    ZIPT,
-};
-
-enum compressionLevelMenuIndex {
-    FAST = 0,
-    NORMAL,
-    BEST,
-};
 
 @interface CAController : NSObject
 {
@@ -67,7 +56,7 @@ enum compressionLevelMenuIndex {
     IBOutlet NSWindow *_progressWindow;
 
     NSMutableArray *_operationQueue;
-    id _mainTask;
+    Carc *_mainTask;
     int _terminateAfterArchiving;
     BOOL _archiveSessionInProgress;
     BOOL _archivingCancelled;
@@ -84,11 +73,11 @@ enum compressionLevelMenuIndex {
 - (void)beginProgressPanelWithText:(NSString *)s;
 - (void)endProgressPanel;
 
-- (NSString *)getFileNameWithCandidate:(NSString *)cname;
+- (NSString *)getFileNameWithCandidate:(NSString *)cname
+    inDirectory:(NSString *)dir;
 - (NSString *)getArchiveFileNameWithSourceFileNames:(NSArray *)sfiles
     withArchiveType:(enum archiveTypeMenuIndex)atype
     withReplaceAutomatically:(BOOL)ra;
-- (NSFileHandle *)getFileHandleOfFile:(NSString *)filename;
 
 - (void)prepare:(NSArray *)filenames;
 - (void)cleanArchive;

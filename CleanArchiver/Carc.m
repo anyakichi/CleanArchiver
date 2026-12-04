@@ -40,24 +40,15 @@
     nc = [NSNotificationCenter defaultCenter];
 
     if (self = [super init]) {
+	_task = [[NSTask alloc] init];
 	[nc addObserver:self
 	    selector:@selector(taskDidTerminate:)
-	    name:NSTaskDidTerminateNotification 
+	    name:NSTaskDidTerminateNotification
 	    object:_task];
 
-	[self setCurrentDirectoryPath:@""];
-	[self setInput:nil];
-	[self setOutput:nil];
-
 	[self setArchiveType:NULL_TYPE];
-	[self setArchivePassword:nil];
 	[self setCompressionLevel:-1];
-	[self setExcludeMacFiles:NO];
-	[self setExcludedFiles:nil];
-
-	_task = [[NSTask alloc] init];
-	[_task setLaunchPath:[[[NSBundle mainBundle] bundlePath]
-	    stringByAppendingString:@"/Contents/Resources/carc"]];
+	[self setResourcePath:[[NSBundle mainBundle] resourcePath]];
     }
     return self;
 }
@@ -70,23 +61,16 @@
 
     [self terminate];
     [nc removeObserver:self];
-
-    [_input release];
-    [_output release];
-    [_task release];
-    [super dealloc];
 }
 
 #pragma mark -
 #pragma mark Running and Stopping a Task
 
-- (void)launch
+- (NSArray<NSString *> *)arguments
 {
-    NSString *path;
     NSMutableArray *args;
-    int i;
 
-    args = [[NSMutableArray alloc] init];
+    args = [NSMutableArray array];
 
     [args addObject:@"-t"];
     switch (_archiveType) {
@@ -112,13 +96,13 @@
 	[args addObject:@"zip"];
 	break;
     default:
-	goto fail;
+	return nil;
     }
 
-    if (_archivePassword != nil) {
-	[args addObject:@"-P"];
-	[args addObject:_archivePassword];
-    }
+    // The password itself goes to carc's standard input (see -launch):
+    // command lines are visible to every user on the Mac.
+    if ([_archivePassword length] > 0)
+	[args addObject:@"-S"];
 
     if (_compressionLevel != -1)
 	[args addObject:[NSString stringWithFormat:@"-%d", _compressionLevel]];
@@ -137,45 +121,94 @@
     if (_excludeMacFiles)
 	[args addObject:@"-C"];
 
-    for (i = 0; i < [_excludedFiles count]; i++) {
+    for (NSString *pattern in _excludedFiles) {
 	[args addObject:@"-x"];
-	[args addObject:[_excludedFiles objectAtIndex:i]];
+	[args addObject:pattern];
     }
 
-    path = [[[NSBundle mainBundle] bundlePath]
-	    stringByAppendingString:@"/Contents/Resources"];
-    path = [NSString stringWithFormat:@"%@:/bin:/usr/bin", path];
-    path = [NSString stringWithFormat:@"%@:/usr/local/bin:/usr/pkg/bin", path];
-    path = [NSString stringWithFormat:@"%@:/opt/local/bin:/sw/bin", path];
-
-    [_task setEnvironment:[NSDictionary dictionaryWithObject:path
-		   forKey:@"PATH"]];
+    // Everything after "--" is a file name, even if it starts with "-".
+    [args addObject:@"--"];
 
     if ([_output isKindOfClass:[NSFileHandle class]] ||
-	[_output isKindOfClass:[NSPipe class]]) {
+	[_output isKindOfClass:[NSPipe class]])
 	[args addObject:@"-"];
-	[_task setStandardOutput:_output];
-    } else if ([_output isKindOfClass:[NSString class]])
+    else if ([_output isKindOfClass:[NSString class]])
 	[args addObject:_output];
     else
-	goto fail;
+	return nil;
 
     if ([_input isKindOfClass:[NSFileHandle class]] ||
-	[_input isKindOfClass:[NSPipe class]]) {
+	[_input isKindOfClass:[NSPipe class]])
 	[args addObject:@"-"];
-	[_task setStandardInput:_input];
-    } else if ([_input isKindOfClass:[NSArray class]])
+    else if ([_input isKindOfClass:[NSArray class]])
 	[args addObjectsFromArray:_input];
     else if ([_input isKindOfClass:[NSString class]])
 	[args addObject:_input];
     else
-	goto fail;
+	return nil;
+
+    return args;
+}
+
+- (NSDictionary<NSString *, NSString *> *)environment
+{
+    NSString *path;
+
+    // Only the bundle and system folders: user-writable folders such as
+    // /usr/local/bin or /opt/homebrew/bin could shadow the system tools.
+    path = [NSString stringWithFormat:@"%@:/usr/bin:/bin:/usr/sbin:/sbin",
+	_resourcePath];
+
+    return [NSDictionary dictionaryWithObject:path forKey:@"PATH"];
+}
+
+- (void)launch
+{
+    NSArray *args;
+    NSPipe *passwordPipe;
+    BOOL ok;
+
+    if ((args = [self arguments]) == nil)
+	return;
+
+    passwordPipe = nil;
+    if ([_archivePassword length] > 0) {
+	// stdin carries the password, so it cannot also carry the input.
+	if ([_input isKindOfClass:[NSFileHandle class]] ||
+	    [_input isKindOfClass:[NSPipe class]])
+	    return;
+	passwordPipe = [NSPipe pipe];
+	[_task setStandardInput:passwordPipe];
+    }
+
+    [_task setExecutableURL:[NSURL fileURLWithPath:
+	[_resourcePath stringByAppendingPathComponent:@"carc"]]];
+    [_task setEnvironment:[self environment]];
+
+    if ([_output isKindOfClass:[NSFileHandle class]] ||
+	[_output isKindOfClass:[NSPipe class]])
+	[_task setStandardOutput:_output];
+    if ([_input isKindOfClass:[NSFileHandle class]] ||
+	[_input isKindOfClass:[NSPipe class]])
+	[_task setStandardInput:_input];
 
     [_task setArguments:args];
-    [_task launch];
+    ok = [_task launchAndReturnError:NULL];
 
-fail:
-    [args release];
+    if (passwordPipe != nil) {
+	NSFileHandle *fh = [passwordPipe fileHandleForWriting];
+	if (ok) {
+	    NSString *line = [_archivePassword stringByAppendingString:@"\n"];
+	    [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]
+		error:NULL];
+	}
+	[fh closeAndReturnError:NULL];
+    }
+
+    if (!ok)
+	[[NSNotificationCenter defaultCenter]
+	    postNotificationName:AOCarcDidFinishArchivingNotification
+	    object:self];
 }
 
 - (void)resume
@@ -193,7 +226,8 @@ fail:
 - (void)terminate
 {
 
-    [_task terminate];
+    if ([_task isRunning])
+	[_task terminate];
 }
 
 - (void)waitUntilExit
@@ -208,6 +242,9 @@ fail:
 - (int)terminationStatus
 {
 
+    // A task that failed to launch counts as a failure.
+    if ([_task processIdentifier] == 0)
+	return -1;
     return [_task terminationStatus];
 }
 
@@ -223,15 +260,26 @@ fail:
 #pragma mark -
 #pragma mark Setter and Getter method
 
+- (NSString *)resourcePath
+{
+
+    return _resourcePath;
+}
+- (void)setResourcePath:(NSString *)path
+{
+
+    _resourcePath = path;
+}
+
 - (NSString *)currentDirectoryPath
 {
 
-    return [_task currentDirectoryPath];
+    return [[_task currentDirectoryURL] path];
 }
 - (void)setCurrentDirectoryPath:(NSString *)path
 {
 
-    [_task setCurrentDirectoryPath:path];
+    [_task setCurrentDirectoryURL:[NSURL fileURLWithPath:path]];
 }
 
 - (id)input
@@ -242,8 +290,6 @@ fail:
 - (void)setInput:(id)anObject
 {
 
-    [anObject retain];
-    [_input release];
     _input = anObject;
 }
 
@@ -255,8 +301,6 @@ fail:
 - (void)setOutput:(id)anObject
 {
 
-    [anObject retain];
-    [_output release];
     _output = anObject;
 }
 
@@ -268,8 +312,6 @@ fail:
 - (void)setArchivePassword:(NSString *)password
 {
 
-    [password retain];
-    [_archivePassword release];
     _archivePassword = password;
 }
 
@@ -314,8 +356,6 @@ fail:
 - (void)setEncoding:(NSString *)encoding
 {
 
-    [encoding retain];
-    [_encoding release];
     _encoding = encoding;
 }
 
@@ -349,8 +389,6 @@ fail:
 - (void)setExcludedFiles:(NSArray *)filenames
 {
 
-    [filenames retain];
-    [_excludedFiles release];
     _excludedFiles = filenames;
 }
 

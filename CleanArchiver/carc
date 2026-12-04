@@ -29,10 +29,11 @@
 
 require 'optparse'
 
-$KCODE = 'UTF8'
 
+MACSPECS = ['._*', '.DS_Store', "Icon\r"]
 
-MACSPECS = ['._*', '.DS_Store', 'icon\r']
+# Encoding names accepted by -E (e.g. CP932, UTF-8, ISO-8859-1).
+ENCODING_RE = /\A[A-Za-z0-9][A-Za-z0-9._:-]*\z/
 
 def check_cmd(cmd)
   if !system('/usr/bin/which', '-s', cmd)
@@ -41,11 +42,55 @@ def check_cmd(cmd)
   end
 end
 
+# Opens dst for writing without following a symbolic link: an existing
+# file or link is removed first and the new file is created exclusively.
+def open_output(dst)
+  File.unlink(dst) if File.symlink?(dst) || File.exist?(dst)
+  File.open(dst, File::WRONLY | File::CREAT | File::EXCL | File::NOFOLLOW,
+            0644)
+end
+
+# Runs cmdline with stdout redirected to dst ('-' keeps our stdout) and,
+# when input is given, written to its stdin. With detach the command runs
+# in a new session without a controlling terminal, so tools that would
+# prompt on /dev/tty read standard input instead. Returns true on success.
+def run(cmdline, dst: '-', input: nil, detach: false)
+  out = dst == '-' ? nil : open_output(dst)
+  rd, wr = input ? IO.pipe : [nil, nil]
+
+  pid = fork do
+    STDOUT.reopen(out) if out
+    if rd
+      wr.close
+      STDIN.reopen(rd)
+    end
+    Process.setsid if detach
+    exec(*cmdline)
+  end
+
+  out.close if out
+  if wr
+    rd.close
+    begin
+      wr.write(input + "\n")
+    rescue Errno::EPIPE
+    end
+    wr.close
+  end
+
+  Process.wait(pid)
+  ok = $?.success?
+  File.unlink(dst) if !ok && out && File.exist?(dst)
+  ok
+end
+
 dmg_ie = false		# internet-enable disk image
 enc = ''		# encoding in archive
+exopts = ''		# extra options (unused)
 format = nil		# archive format
 level = -1		# conpression level; -1 means 'not specified'
 password = ''		# archive password
+read_password = false	# read the password from stdin?
 rsrc = true		# save resource forks?
 xdss = false		# exclude .DS_Store?
 xfiles = []		# exclude files
@@ -64,10 +109,11 @@ ARGV.options do |opt|
   opt.on('-9')						{ |v| level = 9 }
   opt.on('-C',		'Exclude all Mac-specific files'){ |v| xmacspec = true }
   opt.on('-D',		'Exclude .DS_Store')		{ |v| xdss = true }
-  opt.on('-E encoding'	'Encoding in archive')		{ |v| enc = v }
+  opt.on('-E encoding',	'Encoding in archive')		{ |v| enc = v }
   opt.on('-I',		'Create internet-enable DMG')	{ |v| dmg_ie = true }
   opt.on('-O opts',	'Extra options')		{ |v| exopts = v }
-  opt.on('-P password',	'Archive password')		{ |v| password = v }
+  opt.on('-P password',	'Archive password (visible to other users; prefer -S)') { |v| password = v }
+  opt.on('-S',		'Read archive password from stdin')	{ |v| read_password = true }
   opt.on('-R',		'Discard resource forks')	{ |v| rsrc = false }
   opt.on('-b',		'Create bzip2 archive')		{ |v| format = 'bzip2' }
   opt.on('-d',		'Create disk image')		{ |v| format = 'dmg' }
@@ -82,6 +128,20 @@ end
 
 dst = ARGV.shift
 srcs = ARGV
+
+if dst.nil? || srcs.empty?
+  warn('usage: carc [options] [--] dst src...')
+  exit(1)
+end
+
+if read_password
+  password = STDIN.gets.to_s.chomp
+end
+
+if enc != '' && enc !~ ENCODING_RE
+  warn("invalid encoding name: #{enc}")
+  exit(1)
+end
 
 if xdss
   xfiles.push('.DS_Store')
@@ -111,31 +171,33 @@ when '7zip'
     exit(1)
   end
 
+  if password != ''
+    # 7za only takes a password on its command line, where other users
+    # can read it.
+    warn('passwords are not supported for 7zip archives')
+    exit(1)
+  end
+
   cmdline = ['7za', 'a']
 
   xfiles.each do |pat|
     cmdline.push("-xr!#{pat}")
   end
 
-  if password != ""
-    cmdline.push("-p#{password}")
-  end
-
-  cmdline.push(dst)
+  cmdline.push('--', dst)
   cmdline += srcs
 
-  # Stop verbose output 7za always report it.
-  stdout_sv = STDOUT.dup
-  STDOUT.reopen('/dev/null')
-
-  system(*cmdline)
-
-  STDOUT.flush
-  STDOUT.reopen(stdout_sv)
+  # 7za is verbose: discard its standard output.
+  exit(run(cmdline, dst: '/dev/null') ? 0 : 1)
 when 'bzip2', 'gzip', 'xz'
   compress = format
 
   check_cmd(compress)
+
+  if password != ''
+    warn("passwords are not supported for #{format} archives")
+    exit(1)
+  end
 
   if level != -1
     if compress == 'bzip2'
@@ -163,22 +225,13 @@ when 'bzip2', 'gzip', 'xz'
       ENV['COPY_EXTENDED_ATTRIBUTES_DISABLE'] = "1"
     end
 
+    cmdline.push('--')
     cmdline += srcs
   else
-    cmdline = [compress, '-c', srcs[0]]
+    cmdline = [compress, '-c', '--', srcs[0]]
   end
 
-  if dst != '-'
-    stdout_sv = STDOUT.dup
-    STDOUT.reopen(dst)
-  end
-
-  system(*cmdline)
-
-  if dst != '-'
-    STDOUT.flush
-    STDOUT.reopen(stdout_sv)
-  end
+  exit(run(cmdline, dst: dst) ? 0 : 1)
 when 'dmg'
   check_cmd('mkdmg')
 
@@ -194,57 +247,59 @@ when 'dmg'
 
   cmdline = ['mkdmg', '-o', dst]
 
-  if password != ''
-    cmdline.push('-P', password)
-  end
-
   xfiles.each do |pat|
     cmdline.push('-x', pat)
   end
 
-  cmdline.push(srcs[0])
-
-  system(*cmdline)
-when 'rar'
-  check_cmd('rar')
-
-  cmdline = ['rar']
-when 'zip'
-  check_cmd('zip')
-
-  cmdline = ['zip', '-q']
-
-  if srcs.size > 1 || FileTest.directory?(srcs[0])
-    cmdline.push('-r')
+  if password != ''
+    # The password reaches mkdmg (and hdiutil) through pipes only.
+    cmdline.push('-S', '--', srcs[0])
+    exit(run(cmdline, input: password) ? 0 : 1)
   end
+
+  cmdline.push('--', srcs[0])
+  exit(run(cmdline) ? 0 : 1)
+when 'rar'
+  warn('rar archives are not supported')
+  exit(1)
+when 'zip'
+  # libarchive's bsdtar writes zip archives: it can convert file names to
+  # another encoding (hdrcharset) and encrypt with AES-256.
+  check_cmd('bsdtar')
+
+  cmdline = ['bsdtar', '-c', '--format', 'zip', '-f', '-']
 
   if enc != ''
-    cmdline.push('-CF', 'UTF-8-MAC', '-CT', enc)
+    cmdline.push('--options', "zip:hdrcharset=#{enc}")
   end
 
-  if level != -1
-    cmdline.push("-#{level}")
+  if level == 0
+    cmdline.push('--options', 'zip:compression=store')
+  elsif level != -1
+    cmdline.push('--options', "zip:compression-level=#{level}")
   end
 
   if password != ''
-    cmdline.push('-P', password)
+    # Without --passphrase and without a controlling terminal, bsdtar
+    # reads the passphrase from standard input.
+    cmdline.push('--options', 'zip:encryption=aes256')
   end
 
   if !rsrc
-    cmdline.push('-df')
+    ENV['COPYFILE_DISABLE'] = "1"
+    cmdline.push('--no-mac-metadata')
   end
-
-  cmdline.push(dst)
-  cmdline += srcs
 
   xfiles.each do |pat|
-    cmdline.push('-x', "*/#{pat}")
+    cmdline.push('--exclude', pat)
   end
 
-  if FileTest.exist?(dst)
-    File.unlink(dst)
-  end
-  system(*cmdline)
+  cmdline.push('--')
+  cmdline += srcs
+
+  ok = run(cmdline, dst: dst,
+           input: password != '' ? password : nil, detach: password != '')
+  exit(ok ? 0 : 1)
 else
   warn('no archive format is specified')
   exit(1)

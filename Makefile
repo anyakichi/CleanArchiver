@@ -5,10 +5,13 @@
 
 #XFLAGS=		-activeconfiguration
 
-.PHONY: build installsrc install clean
+.PHONY: build test installsrc install clean
 
 build:
 	xcodebuild ${XFLAGS}
+
+test:
+	xcodebuild ${XFLAGS} -scheme CleanArchiver test
 
 installsrc:
 	xcodebuild ${XFLAGS} installsrc
