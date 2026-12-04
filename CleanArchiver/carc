@@ -29,8 +29,6 @@
 
 require 'optparse'
 
-$KCODE = 'UTF8'
-
 
 MACSPECS = ['._*', '.DS_Store', 'icon\r']
 
@@ -43,6 +41,7 @@ end
 
 dmg_ie = false		# internet-enable disk image
 enc = ''		# encoding in archive
+exopts = ''		# extra options (unused)
 format = nil		# archive format
 level = -1		# conpression level; -1 means 'not specified'
 password = ''		# archive password
@@ -64,7 +63,7 @@ ARGV.options do |opt|
   opt.on('-9')						{ |v| level = 9 }
   opt.on('-C',		'Exclude all Mac-specific files'){ |v| xmacspec = true }
   opt.on('-D',		'Exclude .DS_Store')		{ |v| xdss = true }
-  opt.on('-E encoding'	'Encoding in archive')		{ |v| enc = v }
+  opt.on('-E encoding',	'Encoding in archive')		{ |v| enc = v }
   opt.on('-I',		'Create internet-enable DMG')	{ |v| dmg_ie = true }
   opt.on('-O opts',	'Extra options')		{ |v| exopts = v }
   opt.on('-P password',	'Archive password')		{ |v| password = v }
@@ -128,10 +127,12 @@ when '7zip'
   stdout_sv = STDOUT.dup
   STDOUT.reopen('/dev/null')
 
-  system(*cmdline)
+  ok = system(*cmdline)
 
   STDOUT.flush
   STDOUT.reopen(stdout_sv)
+
+  exit(ok ? 0 : 1)
 when 'bzip2', 'gzip', 'xz'
   compress = format
 
@@ -173,12 +174,14 @@ when 'bzip2', 'gzip', 'xz'
     STDOUT.reopen(dst)
   end
 
-  system(*cmdline)
+  ok = system(*cmdline)
 
   if dst != '-'
     STDOUT.flush
     STDOUT.reopen(stdout_sv)
   end
+
+  exit(ok ? 0 : 1)
 when 'dmg'
   check_cmd('mkdmg')
 
@@ -204,47 +207,54 @@ when 'dmg'
 
   cmdline.push(srcs[0])
 
-  system(*cmdline)
+  exit(system(*cmdline) ? 0 : 1)
 when 'rar'
   check_cmd('rar')
 
   cmdline = ['rar']
 when 'zip'
-  check_cmd('zip')
+  # libarchive's bsdtar writes zip archives: it can convert file names to
+  # another encoding (hdrcharset) and encrypt with AES-256.
+  check_cmd('bsdtar')
 
-  cmdline = ['zip', '-q']
-
-  if srcs.size > 1 || FileTest.directory?(srcs[0])
-    cmdline.push('-r')
-  end
+  cmdline = ['bsdtar', '-c', '--format', 'zip', '-f', dst]
 
   if enc != ''
-    cmdline.push('-CF', 'UTF-8-MAC', '-CT', enc)
+    cmdline.push('--options', "zip:hdrcharset=#{enc}")
   end
 
-  if level != -1
-    cmdline.push("-#{level}")
+  if level == 0
+    cmdline.push('--options', 'zip:compression=store')
+  elsif level != -1
+    cmdline.push('--options', "zip:compression-level=#{level}")
   end
 
   if password != ''
-    cmdline.push('-P', password)
+    cmdline.push('--options', 'zip:encryption=aes256')
+    cmdline.push('--passphrase', password)
   end
 
   if !rsrc
-    cmdline.push('-df')
+    ENV['COPYFILE_DISABLE'] = "1"
+    cmdline.push('--no-mac-metadata')
   end
-
-  cmdline.push(dst)
-  cmdline += srcs
 
   xfiles.each do |pat|
-    cmdline.push('-x', "*/#{pat}")
+    cmdline.push('--exclude', pat)
   end
 
-  if FileTest.exist?(dst)
+  cmdline.push('--')
+  cmdline += srcs
+
+  if dst != '-' && FileTest.exist?(dst)
     File.unlink(dst)
   end
-  system(*cmdline)
+
+  ok = system(*cmdline)
+  if !ok && dst != '-' && FileTest.exist?(dst)
+    File.unlink(dst)
+  end
+  exit(ok ? 0 : 1)
 else
   warn('no archive format is specified')
   exit(1)

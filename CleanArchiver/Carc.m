@@ -40,22 +40,14 @@
     nc = [NSNotificationCenter defaultCenter];
 
     if (self = [super init]) {
+	_task = [[NSTask alloc] init];
 	[nc addObserver:self
 	    selector:@selector(taskDidTerminate:)
-	    name:NSTaskDidTerminateNotification 
+	    name:NSTaskDidTerminateNotification
 	    object:_task];
 
-	[self setCurrentDirectoryPath:@""];
-	[self setInput:nil];
-	[self setOutput:nil];
-
 	[self setArchiveType:NULL_TYPE];
-	[self setArchivePassword:nil];
 	[self setCompressionLevel:-1];
-	[self setExcludeMacFiles:NO];
-	[self setExcludedFiles:nil];
-
-	_task = [[NSTask alloc] init];
 	[self setResourcePath:[[NSBundle mainBundle] resourcePath]];
     }
     return self;
@@ -69,15 +61,6 @@
 
     [self terminate];
     [nc removeObserver:self];
-
-    [_input release];
-    [_output release];
-    [_archivePassword release];
-    [_encoding release];
-    [_excludedFiles release];
-    [_resourcePath release];
-    [_task release];
-    [super dealloc];
 }
 
 #pragma mark -
@@ -182,8 +165,8 @@
     if ((args = [self arguments]) == nil)
 	return;
 
-    [_task setLaunchPath:
-	[_resourcePath stringByAppendingPathComponent:@"carc"]];
+    [_task setExecutableURL:[NSURL fileURLWithPath:
+	[_resourcePath stringByAppendingPathComponent:@"carc"]]];
     [_task setEnvironment:[self environment]];
 
     if ([_output isKindOfClass:[NSFileHandle class]] ||
@@ -194,7 +177,10 @@
 	[_task setStandardInput:_input];
 
     [_task setArguments:args];
-    [_task launch];
+    if (![_task launchAndReturnError:NULL])
+	[[NSNotificationCenter defaultCenter]
+	    postNotificationName:AOCarcDidFinishArchivingNotification
+	    object:self];
 }
 
 - (void)resume
@@ -228,6 +214,9 @@
 - (int)terminationStatus
 {
 
+    // A task that failed to launch counts as a failure.
+    if ([_task processIdentifier] == 0)
+	return -1;
     return [_task terminationStatus];
 }
 
@@ -251,20 +240,18 @@
 - (void)setResourcePath:(NSString *)path
 {
 
-    [path retain];
-    [_resourcePath release];
     _resourcePath = path;
 }
 
 - (NSString *)currentDirectoryPath
 {
 
-    return [_task currentDirectoryPath];
+    return [[_task currentDirectoryURL] path];
 }
 - (void)setCurrentDirectoryPath:(NSString *)path
 {
 
-    [_task setCurrentDirectoryPath:path];
+    [_task setCurrentDirectoryURL:[NSURL fileURLWithPath:path]];
 }
 
 - (id)input
@@ -275,8 +262,6 @@
 - (void)setInput:(id)anObject
 {
 
-    [anObject retain];
-    [_input release];
     _input = anObject;
 }
 
@@ -288,8 +273,6 @@
 - (void)setOutput:(id)anObject
 {
 
-    [anObject retain];
-    [_output release];
     _output = anObject;
 }
 
@@ -301,8 +284,6 @@
 - (void)setArchivePassword:(NSString *)password
 {
 
-    [password retain];
-    [_archivePassword release];
     _archivePassword = password;
 }
 
@@ -347,8 +328,6 @@
 - (void)setEncoding:(NSString *)encoding
 {
 
-    [encoding retain];
-    [_encoding release];
     _encoding = encoding;
 }
 
@@ -382,8 +361,6 @@
 - (void)setExcludedFiles:(NSArray *)filenames
 {
 
-    [filenames retain];
-    [_excludedFiles release];
     _excludedFiles = filenames;
 }
 

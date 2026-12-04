@@ -259,21 +259,34 @@ static NSString *const kIconName = @"Icon\r";
     XCTAssertTrue([self list:list hasName:@"single.txt"], @"%@", list);
 }
 
-- (void)testZipWithPassword
+- (void)testZipWithPasswordIsAESEncrypted
 {
     int st = [self runType:ZIP input:@"single.txt" output:@"secret.zip"
 	configure:^(Carc *c) { [c setArchivePassword:@"pa ss$word"]; }];
     XCTAssertEqual(st, 0);
 
-    CAToolResult *good = CATestRun(@"/usr/bin/unzip",
-	@[@"-p", @"-P", @"pa ss$word", [self path:@"secret.zip"],
-	  @"single.txt"], nil, nil);
+    // AES encryption is marked by the 0x9901 extra field (WinZip AE-x).
+    NSData *zip = [NSData dataWithContentsOfFile:[self path:@"secret.zip"]];
+    const uint8_t aes[] = {0x01, 0x99};
+    XCTAssertNotEqual([zip rangeOfData:[NSData dataWithBytes:aes length:2]
+	options:0 range:NSMakeRange(0, [zip length])].location, NSNotFound,
+	@"not AES encrypted");
+    XCTAssertEqual([zip rangeOfData:[@"single file" dataUsingEncoding:
+	NSUTF8StringEncoding] options:0
+	range:NSMakeRange(0, [zip length])].location, NSNotFound,
+	@"plain text found in the archive");
+
+    CAToolResult *good = CATestRun(@"/usr/bin/bsdtar",
+	@[@"-xOf", [self path:@"secret.zip"], @"--passphrase", @"pa ss$word"],
+	nil, nil);
+    XCTAssertEqual(good.status, 0, @"%@", good.output);
     XCTAssertEqualObjects(good.output, @"single file\n");
 
-    CAToolResult *bad = CATestRun(@"/usr/bin/unzip",
-	@[@"-p", @"-P", @"wrong", [self path:@"secret.zip"], @"single.txt"],
+    CAToolResult *bad = CATestRun(@"/usr/bin/bsdtar",
+	@[@"-xOf", [self path:@"secret.zip"], @"--passphrase", @"wrong"],
 	nil, nil);
-    XCTAssertNotEqualObjects(bad.output, @"single file\n");
+    XCTAssertNotEqual(bad.status, 0);
+    XCTAssertFalse([bad.output containsString:@"single file"]);
 }
 
 - (void)testZipEncodingWritesNamesInThatEncoding

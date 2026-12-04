@@ -101,8 +101,18 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
 - (void)dealloc {
 
     [[NSNotificationCenter defaultCenter] removeObserver:self];
-    [_operationQueue release];
-    [super dealloc];
+}
+
+#pragma mark -
+#pragma mark Alerts
+
+- (void)showAlert:(NSString *)message
+{
+    NSAlert *alert;
+
+    alert = [[NSAlert alloc] init];
+    [alert setMessageText:message];
+    [alert runModal];
 }
 
 #pragma mark -
@@ -146,29 +156,17 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
 
 - (void)handleArchiveTerminated:(NSNotification *)n
 {
-    NSFileHandle *fh;
-    NSFileManager *fm;
 
-    fm = [NSFileManager defaultManager];
-
-    if ([[_mainTask output] isKindOfClass:[NSFileHandle class]]) {
-	fh = [_mainTask output];
-	[fh truncateFileAtOffset:[fh offsetInFile]];
-	[fh closeFile];
-    }
+    if ([n object] != _mainTask)
+	return;
 
     if (_archivingCancelled == NO && [_mainTask terminationStatus] != 0) {
-	NSRunAlertPanel(@"",
-	    [NSString
-		stringWithFormat:NSLocalizedString(@"Can't create %@.",nil),
-		[_mainTask output]],
-	    nil, nil, nil);
+	[self showAlert:[NSString
+	    stringWithFormat:NSLocalizedString(@"Can't create %@.", nil),
+	    [_mainTask output]]];
     }
 
-    [[NSWorkspace sharedWorkspace]
-    noteFileSystemChanged:[_mainTask output]];
-
-    [_mainTask release];
+    _mainTask = nil;
 
     if ([_operationQueue count] > 0)
 	[self cleanArchive];
@@ -202,23 +200,24 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     _archivingCancelled = YES;
 
     fm = [NSFileManager defaultManager];
-    dst  = [_mainTask output];
+    dst = [_mainTask output];
 
     [_mainTask terminate];
+    [_mainTask waitUntilExit];
 
-    if (![dst isEqualToString:@""])
-	[fm removeFileAtPath:dst handler:nil];
+    if ([dst isKindOfClass:[NSString class]] && [dst length] > 0)
+	[fm removeItemAtPath:dst error:NULL];
 }
 
 - (IBAction)changeArchiveType:(id)sender
 {
     enum archiveTypeMenuIndex type;
 
-    type = [_archiveTypeMenu indexOfSelectedItem];
+    type = (enum archiveTypeMenuIndex)[_archiveTypeMenu indexOfSelectedItem];
     switch (type) {
     case DMGT:
 	[_discardRsrcCheck setEnabled:NO];
-	[_discardRsrcCheck setState:NSOffState];
+	[_discardRsrcCheck setState:NSControlStateValueOff];
 	[_encodingCBox setEnabled:NO];
 	[_passwordField setEnabled:YES];
 	break;
@@ -264,11 +263,8 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
 
     [_progressIndicator setIndeterminate:YES];
     [_progressIndicator startAnimation:self];
-    [NSApp beginSheet:_progressWindow
-	modalForWindow:[_excludeDSSCheck window]
-	modalDelegate:self
-	didEndSelector:NULL
-	contextInfo:nil];
+    [[_excludeDSSCheck window] beginSheet:_progressWindow
+	completionHandler:nil];
 }
 
 - (void)beginProgressPanelWithText:(NSString *)s
@@ -282,36 +278,39 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
 {
 
     [_progressIndicator stopAnimation:self];
+    [[_excludeDSSCheck window] endSheet:_progressWindow];
     [_progressWindow orderOut:self];
-    [NSApp endSheet:_progressWindow];
 }
 
 #pragma mark -
 #pragma mark Treating filenames
 
 - (NSString *)getFileNameWithCandidate:(NSString *)name
+    inDirectory:(NSString *)dir
 {
     NSFileManager *fm;
     NSSavePanel *sp;
-    NSString *basename, *dirname;
-    int spStatus;
+    NSString *dirname;
 
     if (name == nil)
 	return name;
 
     fm = [NSFileManager defaultManager];
-    sp = [NSSavePanel savePanel];
-    basename = [name lastPathComponent];
-    dirname = [name stringByDeletingLastPathComponent];
 
-    if (CANeedsSavePanel(name, [fm fileExistsAtPath:name])) {
-	spStatus = [sp runModalForDirectory:dirname file:basename];
-	if (spStatus == NSFileHandlingPanelOKButton)
-	    return [sp filename];
-	else
-	    return nil;
-    } else
+    if (!CANeedsSavePanel(name, [fm fileExistsAtPath:name]))
 	return name;
+
+    dirname = [name stringByDeletingLastPathComponent];
+    if ([dirname length] == 0)
+	dirname = dir;
+
+    sp = [NSSavePanel savePanel];
+    [sp setNameFieldStringValue:[name lastPathComponent]];
+    if ([dirname length] > 0)
+	[sp setDirectoryURL:[NSURL fileURLWithPath:dirname isDirectory:YES]];
+    if ([sp runModal] != NSModalResponseOK)
+	return nil;
+    return [[sp URL] path];
 }
 
 - (NSString *)getArchiveFileNameWithSourceFileNames:(NSArray *)srcnames
@@ -333,27 +332,16 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     dstname = CACandidateArchivePath(srcnames, type, isDir);
     if (dstname == nil) {
 	if (type == DMGT)
-	    NSRunAlertPanel(@"", NSLocalizedString(
-		@"You can make a disk image only from a folder.", nil),
-		nil, nil, nil);
+	    [self showAlert:NSLocalizedString(
+		@"You can make a disk image only from a folder.", nil)];
 	return nil;
     }
 
     if ([srcnames count] > 1 || !ra)
-	dstname = [self getFileNameWithCandidate:dstname];
+	dstname = [self getFileNameWithCandidate:dstname
+	    inDirectory:[srcname stringByDeletingLastPathComponent]];
 
     return dstname;
-}
-
-- (NSFileHandle *)getFileHandleOfFile:(NSString *)filename // ???: What purpose of this method?
-{
-    NSFileManager *fm;
-
-    fm = [NSFileManager defaultManager];
-
-    if (![fm fileExistsAtPath:filename])
-	[fm createFileAtPath:filename contents:nil attributes:nil];
-    return [NSFileHandle fileHandleForWritingAtPath:filename];
 }
 
 #pragma mark -
@@ -368,10 +356,10 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     int i, level;
     BOOL ai, e_, ed, ie, ra;
 
-    status = [[NSMutableDictionary alloc] init];
+    status = [NSMutableDictionary dictionary];
 
     fm = [NSFileManager defaultManager];
-    type = [_archiveTypeMenu indexOfSelectedItem];
+    type = (enum archiveTypeMenuIndex)[_archiveTypeMenu indexOfSelectedItem];
     src = [srcs objectAtIndex:0];
     ai = [_archiveIndividuallyCheck state];
     e_ = [_discardRsrcCheck state];
@@ -428,8 +416,6 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
 	[self cleanArchive];
     } else if (_terminateAfterArchiving == YES)
 	[NSApp terminate:self];
-
-    [status release];
 }
 
 - (void)cleanArchive
@@ -444,11 +430,10 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     int i, level;
     BOOL isDir;
 
-    exfiles = [[NSMutableArray alloc] init];
+    exfiles = [NSMutableArray array];
     fm = [NSFileManager defaultManager];
 
     status = [_operationQueue objectAtIndex:0];
-    [status retain];
     [_operationQueue removeObjectAtIndex:0];
 
     type = [[status objectForKey:AOArchiveType] intValue];
@@ -493,15 +478,13 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
     if ([srcs count] == 1)
 	[_mainTask setInput:[[srcs objectAtIndex:0] lastPathComponent]];
     else {
-	srcbases = [[NSMutableArray alloc] init];
+	srcbases = [NSMutableArray array];
 
 	for (i = 0; i < [srcs count]; i++)
 	    [srcbases addObject:
 		[[srcs objectAtIndex:i] lastPathComponent]];
 
 	[_mainTask setInput:srcbases];
-
-	[srcbases release];
     }
 
     if ([[status objectForKey:AODiscardRsrc] intValue])
@@ -520,9 +503,6 @@ NSString *AOReplaceAutomatically= @"Replace Automatically";
 	[NSString
 	    stringWithFormat:NSLocalizedString(@"Archiving: %@", nil),
 	    [dst lastPathComponent]]];
-
-    [exfiles release];
-    [status release];
 }
 
 @end

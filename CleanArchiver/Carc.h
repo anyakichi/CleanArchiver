@@ -58,8 +58,7 @@ enum archiveType {
     NSString *_resourcePath;
 }
 
-- (id)init;
-- (void)dealloc;
+- (instancetype)init;
 
 // Task management methods
 - (void)launch;

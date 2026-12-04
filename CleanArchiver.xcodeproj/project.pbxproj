@@ -6,38 +6,10 @@
 	objectVersion = 45;
 	objects = {
 
-/* Begin PBXAggregateTarget section */
-		B5FE4AF8109FBBC600E1608F /* zip */ = {
-			isa = PBXAggregateTarget;
-			buildConfigurationList = B5FE4AFB109FBBCB00E1608F /* Build configuration list for PBXAggregateTarget "zip" */;
-			buildPhases = (
-				B5FE4AFE109FBC3800E1608F /* ShellScript */,
-			);
-			dependencies = (
-			);
-			name = zip;
-			productName = zip;
-		};
-/* End PBXAggregateTarget section */
-
-/* Begin PBXAppleScriptBuildPhase section */
-		B58DD5B607BF466600A6D878 /* AppleScript */ = {
-			isa = PBXAppleScriptBuildPhase;
-			buildActionMask = 2147483647;
-			contextName = "";
-			files = (
-			);
-			isSharedContext = 0;
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXAppleScriptBuildPhase section */
-
 /* Begin PBXBuildFile section */
 		8D11072F0486CEB800E47090 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */; };
 		B52758EE2351D2E7006B2FAB /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B52758ED2351D2E7006B2FAB /* Images.xcassets */; };
 		B52758FD2351E658006B2FAB /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = B52758FB2351E657006B2FAB /* MainMenu.xib */; };
-		B527590123520A78006B2FAB /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B527590023520A78006B2FAB /* Sparkle.framework */; };
-		B527590223520ACB006B2FAB /* Sparkle.framework in Copy Files */ = {isa = PBXBuildFile; fileRef = B527590023520A78006B2FAB /* Sparkle.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		B536BA42109C2BB6003C7479 /* CleanArchiver_Prefix.pch in Headers */ = {isa = PBXBuildFile; fileRef = B536BA41109C2BB6003C7479 /* CleanArchiver_Prefix.pch */; };
 		B536BA51109C2D1C003C7479 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = B536BA50109C2D1C003C7479 /* main.m */; };
 		B536BA76109C2D7F003C7479 /* CAController.h in Headers */ = {isa = PBXBuildFile; fileRef = B536BA63109C2D7F003C7479 /* CAController.h */; };
@@ -59,33 +31,9 @@
 		A34306BB20AAC0CFCD01CF2B /* CAArchiveNamingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 7ADFA1F2AC8C0CFE457D7EAE /* CAArchiveNamingTests.m */; };
 		FCDF1DA8D9BF116859B2206C /* CarcTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 557A75A27ECA52FA9FBFBEAF /* CarcTests.m */; };
 		3D74022DE51DE53754E41FAE /* CarcIntegrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9FB0B4D9B0A82BE6B25681F6 /* CarcIntegrationTests.m */; };
-		20BFFA1BFB4B75BBAB831091 /* Carc.m in Sources */ = {isa = PBXBuildFile; fileRef = B553E420109DC60C009DDDA0 /* Carc.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
+		20BFFA1BFB4B75BBAB831091 /* Carc.m in Sources */ = {isa = PBXBuildFile; fileRef = B553E420109DC60C009DDDA0 /* Carc.m */; };
 		025C5CE15725C3F9FCCDA799 /* CAArchiveNaming.m in Sources */ = {isa = PBXBuildFile; fileRef = 22ADE9D2C068198C858111A0 /* CAArchiveNaming.m */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		B5FE4B25109FC47500E1608F /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 29B97313FDCFA39411CA2CEA /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = B5FE4AF8109FBBC600E1608F;
-			remoteInfo = zip;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		B516A23F109C8CB70039610F /* Copy Files */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				B527590223520ACB006B2FAB /* Sparkle.framework in Copy Files */,
-			);
-			name = "Copy Files";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = /System/Library/Frameworks/Cocoa.framework; sourceTree = "<absolute>"; };
@@ -101,7 +49,6 @@
 		B52758F52351D536006B2FAB /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B52758FC2351E657006B2FAB /* en */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = en; path = CleanArchiver/Localized/en.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		B52758FE2351E661006B2FAB /* ja */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = ja; path = CleanArchiver/Localized/ja.lproj/MainMenu.xib; sourceTree = "<group>"; };
-		B527590023520A78006B2FAB /* Sparkle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = Sparkle.framework; sourceTree = "<group>"; };
 		B536BA15109C1ED1003C7479 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = CleanArchiver/Info.plist; sourceTree = "<group>"; };
 		B536BA41109C2BB6003C7479 /* CleanArchiver_Prefix.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CleanArchiver_Prefix.pch; path = CleanArchiver/CleanArchiver_Prefix.pch; sourceTree = "<group>"; };
 		B536BA50109C2D1C003C7479 /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = CleanArchiver/main.m; sourceTree = "<group>"; };
@@ -116,9 +63,7 @@
 		B553E41F109DC60C009DDDA0 /* Carc.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Carc.h; path = CleanArchiver/Carc.h; sourceTree = "<group>"; };
 		B553E420109DC60C009DDDA0 /* Carc.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = Carc.m; path = CleanArchiver/Carc.m; sourceTree = "<group>"; };
 		B56CCAE2109D680A00993EE9 /* carc */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.ruby; name = carc; path = CleanArchiver/carc; sourceTree = "<group>"; };
-		B58986E210B19AED00C67219 /* License-zip.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = "License-zip.txt"; path = "zip/License-zip.txt"; sourceTree = "<group>"; };
 		B5B4F57D2830D7B6000BB477 /* bg.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = bg.png; path = CleanArchiver/bg.png; sourceTree = "<group>"; };
-		B5FE4B3C109FD2DB00E1608F /* zip */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.executable"; name = zip; path = zip/zip; sourceTree = "<group>"; };
 		761F16CDBA36857516677E36 /* CAArchiveNaming.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CAArchiveNaming.h; path = CleanArchiver/CAArchiveNaming.h; sourceTree = "<group>"; };
 		22ADE9D2C068198C858111A0 /* CAArchiveNaming.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = CAArchiveNaming.m; path = CleanArchiver/CAArchiveNaming.m; sourceTree = "<group>"; };
 		AA61A66716290605139BB764 /* CATestSupport.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CATestSupport.h; sourceTree = "<group>"; };
@@ -135,7 +80,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				8D11072F0486CEB800E47090 /* Cocoa.framework in Frameworks */,
-				B527590123520A78006B2FAB /* Sparkle.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -214,12 +158,10 @@
 				B545ACAC109C342C009CDDE0 /* CleanArchiverHelp */,
 				B536BA15109C1ED1003C7479 /* Info.plist */,
 				B5F43A9C109C3298000150B6 /* InfoPlist.strings */,
-				B58986E210B19AED00C67219 /* License-zip.txt */,
 				B5F43A9E109C3298000150B6 /* Localizable.strings */,
 				B52758FB2351E657006B2FAB /* MainMenu.xib */,
 				B536BA91109C2EBB003C7479 /* mkdmg */,
 				B536BA9C109C2F5A003C7479 /* version.plist */,
-				B5FE4B3C109FD2DB00E1608F /* zip */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -227,7 +169,6 @@
 		29B97323FDCFA39411CA2CEA /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				B527590023520A78006B2FAB /* Sparkle.framework */,
 				1058C7A0FEA54F0111CA2CBB /* Linked Frameworks */,
 				1058C7A2FEA54F0111CA2CBB /* Other Frameworks */,
 			);
@@ -280,8 +221,6 @@
 				8D1107290486CEB800E47090 /* Resources */,
 				8D11072C0486CEB800E47090 /* Sources */,
 				8D11072E0486CEB800E47090 /* Frameworks */,
-				B58DD5B607BF466600A6D878 /* AppleScript */,
-				B516A23F109C8CB70039610F /* Copy Files */,
 			);
 			buildRules = (
 			);
@@ -315,7 +254,7 @@
 		29B97313FDCFA39411CA2CEA /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastUpgradeCheck = 1250;
+				LastUpgradeCheck = 2700;
 			};
 			buildConfigurationList = B5EA5CE808F15FD40064B72D /* Build configuration list for PBXProject "CleanArchiver" */;
 			compatibilityVersion = "Xcode 3.1";
@@ -331,7 +270,6 @@
 			projectRoot = "";
 			targets = (
 				8D1107260486CEB800E47090 /* CleanArchiver */,
-				B5FE4AF8109FBBC600E1608F /* zip */,
 				F5AB9781C34845C6693D6305 /* CleanArchiverTests */,
 			);
 		};
@@ -356,22 +294,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		B5FE4AFE109FBC3800E1608F /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "cd zip\n\n[ -e \"zip\" ] && exit 0\n\nfor arch in ${ARCHS}; do\n  build_dir=../build/${arch}\n  mkdir -p ${build_dir}\n\n  make -f unix/Makefile clean\n  make -f unix/Makefile macosx ARCH=${arch}\n  cp zip ${build_dir}\ndone\n\nlipo -create ../build/*/zip -output zip\ncp LICENSE License-zip.txt\n\necho \"Done\"\nexit 0\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8D11072C0486CEB800E47090 /* Sources */ = {
@@ -400,14 +322,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		B5FE4B26109FC47500E1608F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = B5FE4AF8109FBBC600E1608F /* zip */;
-			targetProxy = B5FE4B25109FC47500E1608F /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		B52758FB2351E657006B2FAB /* MainMenu.xib */ = {
@@ -461,15 +375,8 @@
 				CURRENT_PROJECT_VERSION = 40;
 				DYLIB_COMPATIBILITY_VERSION = "";
 				DYLIB_CURRENT_VERSION = 39;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1)",
-					"$(PROJECT_DIR)",
-				);
-				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
 				GCC_ENABLE_TRIGRAPHS = NO;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = NO;
-				GCC_MODEL_PPC64 = NO;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = CleanArchiver/CleanArchiver_Prefix.pch;
 				GCC_WARN_ABOUT_MISSING_PROTOTYPES = NO;
@@ -478,7 +385,6 @@
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = CleanArchiver/Info.plist;
 				INSTALL_PATH = "$(HOME)/Applications";
-				"LD_RUNPATH_SEARCH_PATHS[arch=*]" = "@loader_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 3.0a8;
@@ -487,12 +393,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = jp.sopht.CleanArchiver;
 				PRODUCT_NAME = CleanArchiver;
 				SECTORDER_FLAGS = "";
-				ARCHS = x86_64;
-				VALID_ARCHS = x86_64;
 				VERSIONING_SYSTEM = "apple-generic";
 				WARNING_CFLAGS = "";
 				WRAPPER_EXTENSION = app;
-				ZERO_LINK = NO;
 			};
 			name = Release;
 		};
@@ -500,7 +403,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -530,8 +436,6 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				SDKROOT = macosx;
-				ARCHS = x86_64;
-				VALID_ARCHS = x86_64;
 			};
 			name = Release;
 		};
@@ -545,16 +449,9 @@
 				CURRENT_PROJECT_VERSION = 40;
 				DYLIB_COMPATIBILITY_VERSION = "";
 				DYLIB_CURRENT_VERSION = 39;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1)",
-					"$(PROJECT_DIR)",
-				);
-				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_ENABLE_TRIGRAPHS = NO;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
-				GCC_MODEL_PPC64 = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = CleanArchiver/CleanArchiver_Prefix.pch;
@@ -564,7 +461,6 @@
 				HEADER_SEARCH_PATHS = "";
 				INFOPLIST_FILE = CleanArchiver/Info.plist;
 				INSTALL_PATH = "$(HOME)/Applications";
-				"LD_RUNPATH_SEARCH_PATHS[arch=*]" = "@loader_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 3.0a8;
@@ -573,12 +469,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = jp.sopht.CleanArchiver;
 				PRODUCT_NAME = CleanArchiver;
 				SECTORDER_FLAGS = "";
-				ARCHS = x86_64;
-				VALID_ARCHS = x86_64;
 				VERSIONING_SYSTEM = "apple-generic";
 				WARNING_CFLAGS = "";
 				WRAPPER_EXTENSION = app;
-				ZERO_LINK = YES;
 			};
 			name = Debug;
 		};
@@ -586,7 +479,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -619,35 +515,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
-				ARCHS = x86_64;
-				VALID_ARCHS = x86_64;
 			};
 			name = Debug;
-		};
-		B5FE4AF9109FBBC700E1608F /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_OPTIMIZATION_LEVEL = 0;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_NAME = zip;
-			};
-			name = Debug;
-		};
-		B5FE4AFA109FBBC700E1608F /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				COPY_PHASE_STRIP = YES;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_NAME = zip;
-				ZERO_LINK = NO;
-			};
-			name = Release;
 		};
 		AE320803C122CBBC5775C45D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -692,15 +561,6 @@
 			buildConfigurations = (
 				B5EA5CE908F15FD40064B72D /* Debug */,
 				B535A1F1097A4F430018C1F1 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		B5FE4AFB109FBBCB00E1608F /* Build configuration list for PBXAggregateTarget "zip" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B5FE4AF9109FBBC700E1608F /* Debug */,
-				B5FE4AFA109FBBC700E1608F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
