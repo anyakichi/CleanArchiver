@@ -29,7 +29,7 @@
     for (NSNumber *type in names) {
 	NSArray *args = [[self carcWithType:[type intValue]] arguments];
 	XCTAssertEqualObjects(args,
-	    (@[@"-t", names[type], @"/tmp/out.tar.gz", @"src"]));
+	    (@[@"-t", names[type], @"--", @"/tmp/out.tar.gz", @"src"]));
     }
 }
 
@@ -61,7 +61,7 @@
 
     NSArray *args = [c arguments];
     NSArray *expected = @[@"-t", @"zip", @"-9", @"-R", @"-E", @"CP932",
-	@"-D", @"-C", @"-x", @"*.o", @"-x", @"build", @"/tmp/a.zip",
+	@"-D", @"-C", @"-x", @"*.o", @"-x", @"build", @"--", @"/tmp/a.zip",
 	@"x", @"y z"];
     XCTAssertEqualObjects(args, expected);
 }
@@ -80,7 +80,7 @@
     Carc *c = [self carcWithType:GZIP];
     [c setOutput:[NSPipe pipe]];
     [c setInput:[NSPipe pipe]];
-    XCTAssertEqualObjects([c arguments], (@[@"-t", @"gzip", @"-", @"-"]));
+    XCTAssertEqualObjects([c arguments], (@[@"-t", @"gzip", @"--", @"-", @"-"]));
 }
 
 - (void)testEnvironmentPathStartsWithResourcePath
@@ -99,6 +99,18 @@
     Carc *c = [[Carc alloc] init];
     XCTAssertEqualObjects([c resourcePath],
 	[[NSBundle mainBundle] resourcePath]);
+}
+
+- (void)testPasswordIsRequestedOnStdin
+{
+    Carc *c = [self carcWithType:ZIP];
+    [c setArchivePassword:@"pw"];
+    NSArray *args = [c arguments];
+    XCTAssertTrue([args containsObject:@"-S"], @"%@", args);
+    XCTAssertFalse([args containsObject:@"-P"], @"%@", args);
+
+    [c setArchivePassword:@""];
+    XCTAssertFalse([[c arguments] containsObject:@"-S"]);
 }
 
 - (void)testDeallocWithoutLaunchDoesNotThrow

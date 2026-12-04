@@ -33,6 +33,7 @@
 		3D74022DE51DE53754E41FAE /* CarcIntegrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9FB0B4D9B0A82BE6B25681F6 /* CarcIntegrationTests.m */; };
 		20BFFA1BFB4B75BBAB831091 /* Carc.m in Sources */ = {isa = PBXBuildFile; fileRef = B553E420109DC60C009DDDA0 /* Carc.m */; };
 		025C5CE15725C3F9FCCDA799 /* CAArchiveNaming.m in Sources */ = {isa = PBXBuildFile; fileRef = 22ADE9D2C068198C858111A0 /* CAArchiveNaming.m */; };
+		8A6F45CFE58D90C75363CDE0 /* CarcSecurityTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 9C26FABD3F6662027447C5FC /* CarcSecurityTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -72,6 +73,7 @@
 		557A75A27ECA52FA9FBFBEAF /* CarcTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CarcTests.m; sourceTree = "<group>"; };
 		9FB0B4D9B0A82BE6B25681F6 /* CarcIntegrationTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CarcIntegrationTests.m; sourceTree = "<group>"; };
 		5B27C02725855DD4832F711A /* CleanArchiverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CleanArchiverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9C26FABD3F6662027447C5FC /* CarcSecurityTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CarcSecurityTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -191,6 +193,7 @@
 				8B67A0C257868BBEA4BF49E4 /* CATestSupport.m */,
 				7ADFA1F2AC8C0CFE457D7EAE /* CAArchiveNamingTests.m */,
 				557A75A27ECA52FA9FBFBEAF /* CarcTests.m */,
+				9C26FABD3F6662027447C5FC /* CarcSecurityTests.m */,
 				9FB0B4D9B0A82BE6B25681F6 /* CarcIntegrationTests.m */,
 			);
 			path = CleanArchiverTests;
@@ -315,6 +318,7 @@
 				1F56B42493D3A85FD26B0D19 /* CATestSupport.m in Sources */,
 				A34306BB20AAC0CFCD01CF2B /* CAArchiveNamingTests.m in Sources */,
 				FCDF1DA8D9BF116859B2206C /* CarcTests.m in Sources */,
+				8A6F45CFE58D90C75363CDE0 /* CarcSecurityTests.m in Sources */,
 				3D74022DE51DE53754E41FAE /* CarcIntegrationTests.m in Sources */,
 				20BFFA1BFB4B75BBAB831091 /* Carc.m in Sources */,
 				025C5CE15725C3F9FCCDA799 /* CAArchiveNaming.m in Sources */,

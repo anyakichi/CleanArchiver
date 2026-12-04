@@ -99,10 +99,10 @@
 	return nil;
     }
 
-    if (_archivePassword != nil) {
-	[args addObject:@"-P"];
-	[args addObject:_archivePassword];
-    }
+    // The password itself goes to carc's standard input (see -launch):
+    // command lines are visible to every user on the Mac.
+    if ([_archivePassword length] > 0)
+	[args addObject:@"-S"];
 
     if (_compressionLevel != -1)
 	[args addObject:[NSString stringWithFormat:@"-%d", _compressionLevel]];
@@ -125,6 +125,9 @@
 	[args addObject:@"-x"];
 	[args addObject:pattern];
     }
+
+    // Everything after "--" is a file name, even if it starts with "-".
+    [args addObject:@"--"];
 
     if ([_output isKindOfClass:[NSFileHandle class]] ||
 	[_output isKindOfClass:[NSPipe class]])
@@ -151,9 +154,10 @@
 {
     NSString *path;
 
-    path = [NSString stringWithFormat:@"%@:/bin:/usr/bin", _resourcePath];
-    path = [NSString stringWithFormat:@"%@:/usr/local/bin:/usr/pkg/bin", path];
-    path = [NSString stringWithFormat:@"%@:/opt/local/bin:/sw/bin", path];
+    // Only the bundle and system folders: user-writable folders such as
+    // /usr/local/bin or /opt/homebrew/bin could shadow the system tools.
+    path = [NSString stringWithFormat:@"%@:/usr/bin:/bin:/usr/sbin:/sbin",
+	_resourcePath];
 
     return [NSDictionary dictionaryWithObject:path forKey:@"PATH"];
 }
@@ -161,9 +165,21 @@
 - (void)launch
 {
     NSArray *args;
+    NSPipe *passwordPipe;
+    BOOL ok;
 
     if ((args = [self arguments]) == nil)
 	return;
+
+    passwordPipe = nil;
+    if ([_archivePassword length] > 0) {
+	// stdin carries the password, so it cannot also carry the input.
+	if ([_input isKindOfClass:[NSFileHandle class]] ||
+	    [_input isKindOfClass:[NSPipe class]])
+	    return;
+	passwordPipe = [NSPipe pipe];
+	[_task setStandardInput:passwordPipe];
+    }
 
     [_task setExecutableURL:[NSURL fileURLWithPath:
 	[_resourcePath stringByAppendingPathComponent:@"carc"]]];
@@ -177,7 +193,19 @@
 	[_task setStandardInput:_input];
 
     [_task setArguments:args];
-    if (![_task launchAndReturnError:NULL])
+    ok = [_task launchAndReturnError:NULL];
+
+    if (passwordPipe != nil) {
+	NSFileHandle *fh = [passwordPipe fileHandleForWriting];
+	if (ok) {
+	    NSString *line = [_archivePassword stringByAppendingString:@"\n"];
+	    [fh writeData:[line dataUsingEncoding:NSUTF8StringEncoding]
+		error:NULL];
+	}
+	[fh closeAndReturnError:NULL];
+    }
+
+    if (!ok)
 	[[NSNotificationCenter defaultCenter]
 	    postNotificationName:AOCarcDidFinishArchivingNotification
 	    object:self];

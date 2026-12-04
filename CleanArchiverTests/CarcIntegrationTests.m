@@ -95,6 +95,18 @@ static NSString *const kIconName = @"Icon\r";
     return [r.output componentsSeparatedByString:@"\n"];
 }
 
+// Extracts an archive with bsdtar and returns the relative paths inside.
+- (NSArray<NSString *> *)extracted:(NSString *)rel
+{
+    NSString *dir = [self path:[@"x-" stringByAppendingString:rel]];
+    [[NSFileManager defaultManager] createDirectoryAtPath:dir
+	withIntermediateDirectories:YES attributes:nil error:NULL];
+    CAToolResult *r = CATestRun(@"/usr/bin/bsdtar",
+	@[@"-xf", [self path:rel], @"-C", dir], nil, nil);
+    XCTAssertEqual(r.status, 0, @"%@", r.output);
+    return [[[NSFileManager defaultManager] enumeratorAtPath:dir] allObjects];
+}
+
 - (BOOL)list:(NSArray<NSString *> *)list hasName:(NSString *)name
 {
     for (NSString *e in list) {
@@ -145,10 +157,14 @@ static NSString *const kIconName = @"Icon\r";
 
 - (void)testExcludeMacFilesRemovesIcon
 {
+    XCTAssertEqual([self runType:GZIP input:@"src" output:@"plain.tar.gz"
+	configure:nil], 0);
     int st = [self runType:GZIP input:@"src" output:@"out.tar.gz"
 	configure:^(Carc *c) { [c setExcludeMacFiles:YES]; }];
     XCTAssertEqual(st, 0);
-    NSArray *list = [self tarList:@"out.tar.gz"];
+    XCTAssertTrue([self list:[self extracted:@"plain.tar.gz"] hasName:kIconName],
+	@"fixture check: Icon\\r is kept without -C");
+    NSArray *list = [self extracted:@"out.tar.gz"];
     [self assertContentFiles:list];
     XCTAssertFalse([self list:list hasName:kIconName], @"%@", list);
     XCTAssertFalse([self list:list hasName:@".DS_Store"], @"%@", list);
@@ -243,7 +259,7 @@ static NSString *const kIconName = @"Icon\r";
     int st = [self runType:ZIP input:@"src" output:@"out.zip"
 	configure:^(Carc *c) { [c setExcludeMacFiles:YES]; }];
     XCTAssertEqual(st, 0);
-    NSArray *list = [self zipList:@"out.zip"];
+    NSArray *list = [self extracted:@"out.zip"];
     [self assertContentFiles:list];
     XCTAssertFalse([self list:list hasName:kIconName], @"%@", list);
     XCTAssertFalse([self list:list hasName:@".DS_Store"], @"%@", list);

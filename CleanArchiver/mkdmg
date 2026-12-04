@@ -27,131 +27,117 @@
 
 use strict;
 use warnings;
+use File::Temp qw(tempdir);
 
-our $VERSION = '0.3';
+our $VERSION = '0.4';
 
-foreach (qw(HUP INT TERM)) {
-    $SIG{$_} = \&trap;
-}
+# Usage: mkdmg [-S] [-i] [-o dst] [-x pattern]... [--] src-folder
+#   -S  read the encryption password from the first line of standard input
+#       (never pass it on the command line: other users can see arguments)
+#   -i  ignored (hdiutil internet-enable was removed in macOS 10.15)
+#
+# No command runs through a shell, so file names cannot inject commands.
 
 my @exc_files;
 my $dst;
-my $dst_temp;
 my $password;
+my $read_password = 0;
 my $src;
-my $internet_enable = 0;
 
 my @argv;
-while ($_ = shift @ARGV) {
-    push(@argv, $_), next unless /^-(.*)/;
+while (defined($_ = shift @ARGV)) {
+    if ($_ eq '--') { push @argv, @ARGV; last }
+    push(@argv, $_), next unless /^-(.+)/;
     my @options = split //, $1;
-    
+
     foreach my $option (@options) {
-	if    ($option eq 'P') { $password = shift @ARGV }
-	elsif ($option eq 'i') { $internet_enable = 1 }
+	if    ($option eq 'S') { $read_password = 1 }
+	elsif ($option eq 'i') { }
 	elsif ($option eq 'o') { $dst = shift @ARGV }
-	elsif ($option eq 't') { $dst_temp = shift @ARGV }
 	elsif ($option eq 'x') { push @exc_files, shift @ARGV }
 	else { print STDERR "Invalid option -$option\n"; exit 1 }
     }
 }
 
 if (@argv != 1) {
-    print "illigal arguments\n";
+    print STDERR "usage: mkdmg [-S] [-o dst] [-x pattern] [--] folder\n";
     exit 1;
 }
 
 $src = shift @argv;
 unless (-d $src) {
-    print "src is not a folder\n";
+    print STDERR "src is not a folder\n";
     exit 1;
 }
 
-$dst ||= $src . ".dmg";
+$dst = $src . ".dmg" unless defined $dst && $dst ne '';
 
-unless ($dst_temp) {
-    $dst_temp = $dst;
-    $dst_temp =~ s/.dmg$/.temp.dmg/;
+if ($read_password) {
+    $password = <STDIN>;
+    $password = '' unless defined $password;
+    chomp $password;
 }
 
-my($device, $volume);
+# The read-write image and its mount point live in a private temporary
+# folder that is removed on exit.
+my $work = tempdir('mkdmg.XXXXXX', TMPDIR => 1, CLEANUP => 1);
+my $tmp_image = "$work/image.dmg";
+my $mountpoint = "$work/mnt";
+my $mounted = 0;
 
-create($src, $dst_temp) or die;
-attach($dst_temp, \$device, \$volume) or die;
-exclude($volume, @exc_files) if @exc_files;
-detach($device) or die;
-convert($dst_temp, $dst, $password) or die;
-internet_enable($dst, $password) or die if $internet_enable;
-
-unlink $dst_temp;
-
-sub trap {
-    detach($device) if $device;
-    unlink $dst_temp if -w $dst_temp;
-    unlink $dst if -w $dst;
+foreach my $sig (qw(HUP INT TERM)) {
+    $SIG{$sig} = sub { cleanup(); unlink $dst if -f $dst; exit 1 };
 }
 
-sub create {
-    my $src = shift;
-    my $dst = shift;
+run('hdiutil', 'create', '-quiet', '-srcfolder', $src, '-format', 'UDRW',
+    '-fs', 'HFS+', '-ov', $tmp_image) or fail("can't create image");
 
-    return system('hdiutil', 'create', '-quiet', '-srcFolder', $src,
-		  '-format', 'UDRW', '-fs', 'HFS+', '-ov', $dst) == 0;
+mkdir $mountpoint or fail("can't create mount point");
+run('hdiutil', 'attach', '-quiet', '-nobrowse', '-noverify', '-noautoopen',
+    '-owners', 'on', '-mountpoint', $mountpoint, $tmp_image)
+    or fail("can't attach image");
+$mounted = 1;
+
+exclude($mountpoint, @exc_files) if @exc_files;
+
+run('hdiutil', 'detach', '-quiet', $mountpoint) or fail("can't detach image");
+$mounted = 0;
+
+convert($tmp_image, $dst, $password) or fail("can't convert image");
+cleanup();
+exit 0;
+
+sub run {
+    return system(@_) == 0;
 }
 
-sub attach {
-    my $src = shift;
-    my $devref = shift;
-    my $volref = shift;
-
-    $_ = `hdiutil attach -noverify "$dst_temp"`;
-
-    $$devref = (m#(/dev/disk\d+)#)[0];
-    $$volref = (m#(/Volumes/.+)\n$#)[0];
-
-    return $? == 0;
+sub fail {
+    my $msg = shift;
+    print STDERR "mkdmg: $msg\n";
+    cleanup();
+    exit 1;
 }
 
-sub detach {
-    my $dev = shift;
-
-    return system('hdiutil', 'detach', '-quiet', $dev) == 0;
+sub cleanup {
+    if ($mounted) {
+	system('hdiutil', 'detach', '-quiet', '-force', $mountpoint);
+	$mounted = 0;
+    }
+    unlink $tmp_image;
 }
 
 sub convert {
-    my $src = shift;
-    my $dst = shift;
-    my $password = shift;
-    my @cmd;
+    my ($from, $to, $pw) = @_;
+    my @cmd = ('hdiutil', 'convert', '-quiet', '-format', 'UDZO',
+	       '-o', $to, '-ov', $from);
 
-    @cmd = ('hdiutil', 'convert', '-quiet', '-format', 'UDZO', '-o', $dst,
-	    '-ov', $src);
+    return run(@cmd) unless defined $pw && $pw ne '';
 
-    if ($password) {
-	push(@cmd, '-encryption', '-stdinpass');
-	open(my $fh, '|-', @cmd) or die;
-	print $fh $password;
-	close($fh);
-    } else {
-	return system(@cmd) == 0;
-    }
-}
-
-sub internet_enable {
-    my $src = shift;
-    my $password = shift;
-    my @cmd;
-
-    @cmd = ('hdiutil', 'internet-enable', '-quiet', '-yes', $src);
-
-    if ($password) {
-	push(@cmd, '-encryption', '-stdinpass');
-	open(my $fh, '|-', @cmd) or die;
-	print $fh $password;
-	close($fh);
-    } else {
-	return system(@cmd) == 0;
-    }
+    # The password goes through a pipe, never on a command line.
+    push(@cmd, '-encryption', 'AES-256', '-stdinpass');
+    open(my $fh, '|-', @cmd) or return 0;
+    print $fh $pw;
+    return close($fh);
 }
 
 sub exclude {
@@ -165,5 +151,5 @@ sub exclude {
     pop @args;
     push @args, ')', '-delete';
 
-    return system(@args) == 0;
+    return run(@args);
 }
